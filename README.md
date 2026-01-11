@@ -19,6 +19,27 @@ This tool takes a long-form video (10-30 minutes), generates a timestamped trans
 - 🎨 **Enhanced Dashboard**: Search, filter, sort, and view statistics for all clips
 - ⚡ **Real-time Pipeline**: Live progress updates using Server-Sent Events (SSE) showing each processing stage
 
+## Demo
+
+### Video Clip Generation
+
+Watch how the application automatically processes a video, generates transcripts, detects key moments, and creates shareable clips with burned-in captions:
+
+[![Video Clip Generation Demo](https://img.shields.io/badge/Watch%20Demo-Loom-blue)](https://www.loom.com/share/b8525de55b4c4a83aebe13577ce0da2e)
+
+### Smart Resume Capability
+
+The application intelligently resumes processing from the last completed stage. If a transcript already exists or viral segments have been detected, it skips those steps and continues from where it left off, saving time and API costs:
+
+[![Smart Resume Demo](https://img.shields.io/badge/Watch%20Demo-Loom-blue)](https://www.loom.com/share/28f52f4360a145c38693939be2a26e2b)
+
+**Key Benefits:**
+
+- ✅ Avoids redundant API calls by reusing existing transcripts
+- ✅ Resumes from any stage (transcript, moments, or clips)
+- ✅ Saves processing time and reduces costs
+- ✅ Enables recovery from partial failures
+
 ## Tech Stack
 
 - **Framework**: Next.js 14 (App Router) with TypeScript
@@ -110,30 +131,42 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### High-Level Architecture
 
+The application follows a simple 4-stage pipeline:
+
 ```mermaid
-graph TB
-    Client[Client Browser] -->|Upload Video| UploadAPI[Upload API]
-    UploadAPI -->|Store File| FileSystem[Local File System]
-    UploadAPI -->|Save Metadata| DB[(PostgreSQL Database)]
+graph LR
+    A[📤 Upload Video] --> B[📝 Generate Transcript]
+    B --> C[🤖 Detect Moments]
+    C --> D[✂️ Create Clips]
+    D --> E[✅ Complete]
 
-    Client -->|Start Processing| ProcessAPI[Process API]
-    ProcessAPI -->|Generate Transcript| AssemblyAI[AssemblyAI API]
-    AssemblyAI -->|Return Transcript| ProcessAPI
-    ProcessAPI -->|Save Transcript| DB
+    style A fill:#e1f5ff
+    style B fill:#fff4e1
+    style C fill:#ffe1f5
+    style D fill:#e1ffe1
+    style E fill:#e1f5ff
+```
 
-    ProcessAPI -->|Detect Moments| Gemini[Google Gemini API]
-    Gemini -->|Return Moments| ProcessAPI
-    ProcessAPI -->|Save Moments| DB
+**System Components:**
 
-    ProcessAPI -->|Extract Clips| FFmpeg[FFmpeg Processor]
-    FFmpeg -->|Generate SRT| SubtitleGen[Subtitle Generator]
-    FFmpeg -->|Burn Captions| FFmpeg
-    FFmpeg -->|Save Clips| FileSystem
-    ProcessAPI -->|Save Clip Metadata| DB
-
-    Client -->|View Clips| Dashboard[Dashboard UI]
-    Dashboard -->|Fetch Data| DB
-    Dashboard -->|Stream Video| FileSystem
+```
+┌─────────────┐
+│   Browser   │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────┐     ┌──────────────┐     ┌─────────────┐
+│  Next.js API    │────▶│  PostgreSQL  │     │  FileSystem │
+│   (Backend)     │     │  (Database)  │     │  (Storage)  │
+└────────┬────────┘     └──────────────┘     └─────────────┘
+         │
+         ├──────────────┐
+         │              │
+         ▼              ▼
+┌──────────────┐  ┌──────────────┐
+│ AssemblyAI   │  │ Google Gemini│
+│ (Transcript) │  │ (AI Analysis)│
+└──────────────┘  └──────────────┘
 ```
 
 ### Pipeline Flow
@@ -607,14 +640,16 @@ This application is designed as a **budget-friendly prototype** optimized for de
 - ✅ Single-server deployment (no infrastructure complexity)
 - ✅ Synchronous processing (no queue system overhead)
 
+
 **Current Limitations**:
 
 - File storage limited to single server
 - Processing blocks request threads
 - No horizontal scaling capability
 - Manual retry for failed operations
+- some css fixes needed 
 
-### Production Scaling Recommendations
+## Production Scaling Recommendations
 
 To scale this application for production use, consider implementing the following:
 
