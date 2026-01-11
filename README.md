@@ -25,13 +25,13 @@ This tool takes a long-form video (10-30 minutes), generates a timestamped trans
 
 Watch how the application automatically processes a video, generates transcripts, detects key moments, and creates shareable clips with burned-in captions:
 
-[![Video Clip Generation Demo](https://img.shields.io/badge/Watch%20Demo-Loom-blue)](https://www.loom.com/share/b8525de55b4c4a83aebe13577ce0da2e)
+https://www.loom.com/share/b8525de55b4c4a83aebe13577ce0da2e
 
 ### Smart Resume Capability
 
 The application intelligently resumes processing from the last completed stage. If a transcript already exists or viral segments have been detected, it skips those steps and continues from where it left off, saving time and API costs:
 
-[![Smart Resume Demo](https://img.shields.io/badge/Watch%20Demo-Loom-blue)](https://www.loom.com/share/28f52f4360a145c38693939be2a26e2b)
+https://www.loom.com/share/28f52f4360a145c38693939be2a26e2b
 
 **Key Benefits:**
 
