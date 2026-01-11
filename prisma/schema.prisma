@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Video {
+  id              String    @id @default(cuid())
+  filename        String
+  originalPath    String
+  duration        Float?    // Duration in seconds
+  uploadedAt      DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  status          String    @default("uploaded") // uploaded, processing, completed, failed
+  moments         Json?     // Cached detected moments array
+  transcript      Transcript?
+  clips           Clip[]
+  
+  @@index([status])
+  @@index([uploadedAt])
+  @@map("videos")
+}
+
+model Transcript {
+  id        String   @id @default(cuid())
+  videoId  String   @unique
+  segments Json     // Array of {text: string, start: number, end: number}
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  
+  @@index([videoId])
+  @@map("transcripts")
+}
+
+model Clip {
+  id            String   @id @default(cuid())
+  videoId       String
+  title         String
+  startTime     Float    // Start time in seconds
+  endTime       Float    // End time in seconds
+  horizontalPath String  // Path to 16:9 clip (currently uses vertical path)
+  verticalPath   String  // Path to 9:16 clip
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  video         Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  
+  @@index([videoId])
+  @@index([createdAt])
+  @@map("clips")
+}

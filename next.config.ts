@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // File uploads are handled via FormData in App Router
 };
 
 export default nextConfig;
